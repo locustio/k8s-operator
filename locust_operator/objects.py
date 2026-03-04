@@ -123,11 +123,26 @@ def build_master_job(
     else:
         volume, volume_mount = None, None
 
+    # Filter out --processes flag from master args (only applies to workers)
+    parsed_args = shlex.split(args)
+    filtered_args = []
+    skip_next = False
+    for arg in parsed_args:
+        if skip_next:
+            skip_next = False
+            continue
+        if arg == "--processes":
+            skip_next = True
+            continue
+        if arg.startswith("--processes="):
+            continue
+        filtered_args.append(arg)
+
     container = client.V1Container(
         name="locust-master",
         image=image,
         image_pull_policy=image_pull_policy,
-        args=["--master", *shlex.split(args)],
+        args=["--master", *filtered_args],
         ports=[
             client.V1ContainerPort(container_port=5557, name=MASTER_P1_PORT_NAME),
             client.V1ContainerPort(container_port=5558, name=MASTER_P2_PORT_NAME),
