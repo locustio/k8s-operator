@@ -19,6 +19,6 @@ roleRef:
   name: {{ include "locust-operator.serviceAccountName" . }}-role
 subjects:
 - kind: ServiceAccount
-  name: {{ include "dask_kubernetes_operator.serviceAccountName" . }}
+  name: {{ include "locust-operator.serviceAccountName" . }}
   namespace: {{ .Release.Namespace }}
 {{- end }}
